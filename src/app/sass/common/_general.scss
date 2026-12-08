@@ -4534,6 +4534,85 @@ label {
         font-size: 13px;
       }
     }
+
+    &.cs_header_form_wrapper_surgical {
+      padding: 18px 20px;
+
+      .cs_header_form_title {
+        font-size: 20px;
+        margin-bottom: 12px;
+      }
+
+      .cs_form_group {
+        margin-bottom: 10px;
+
+        .cs_form_field {
+          padding: 9px 12px;
+          font-size: 13px;
+        }
+      }
+
+      .cs_form_row {
+        gap: 10px;
+        margin-bottom: 10px;
+
+        .cs_form_col {
+          min-width: 0;
+
+          .cs_form_label_small {
+            font-size: 11px;
+            margin-bottom: 3px;
+          }
+
+          .cs_form_field {
+            padding: 7px 10px;
+            font-size: 13px;
+            height: 38px;
+          }
+        }
+      }
+
+      .cs_header_form_btn {
+        padding: 10px;
+        font-size: 15px;
+      }
+
+      @media (max-width: 991px) {
+        padding: 16px;
+
+        .cs_header_form_title {
+          font-size: 18px;
+          margin-bottom: 10px;
+        }
+
+        .cs_form_group {
+          margin-bottom: 8px;
+
+          .cs_form_field {
+            padding: 8px 10px;
+            font-size: 12px;
+          }
+        }
+
+        .cs_form_row {
+          gap: 8px;
+          margin-bottom: 8px;
+
+          .cs_form_col {
+            .cs_form_label_small {
+              font-size: 10px;
+              margin-bottom: 2px;
+            }
+
+            .cs_form_field {
+              padding: 6px 8px;
+              font-size: 12px;
+              height: 34px;
+            }
+          }
+        }
+      }
+    }
   }
 
   .breadcrumb {

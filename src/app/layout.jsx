@@ -1,5 +1,6 @@
 import Script from 'next/script';
 import SurgicalSubdomainHeader from './SurgicalSubdomainHeader';
+import Footer from './Components/Footer/Footer';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
@@ -160,6 +161,7 @@ export default function RootLayout({ children }) {
         <div className="subdomain-page-area">
           <SurgicalSubdomainHeader />
           {children}
+          <Footer />
         </div>
       </body>
     </html>

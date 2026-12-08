@@ -2,6 +2,15 @@ import blogsData from '@/app/data/blogs.json';
 
 export const DEFAULT_BLOG_IMAGE = '/assets/img/Top-Header.webp';
 
+export function decodeRouteSlug(rawSlug = '') {
+  if (!rawSlug || typeof rawSlug !== 'string') return '';
+  try {
+    return decodeURIComponent(rawSlug);
+  } catch {
+    return rawSlug;
+  }
+}
+
 function parseBlogDate(dateStr) {
   const parsed = Date.parse(dateStr || '');
   return Number.isNaN(parsed) ? 0 : parsed;
@@ -57,5 +66,6 @@ export function getBlogsForCategory(categoryKey) {
   const allowed = CATEGORY_FILTERS[categoryKey] || [];
   return (blogsData.blogs || [])
     .filter((blog) => allowed.includes(blog.category))
+    .sort((a, b) => parseBlogDate(b.date) - parseBlogDate(a.date))
     .map(mapBlogCard);
 }

@@ -4,9 +4,12 @@ import Section from '@/app/Components/Section';
 import AccentHeading from '@/app/Components/AccentHeading';
 
 const relatedPages = [
+  { href: '/', label: 'Home' },
+  { href: '/about-us', label: 'About Us' },
+  { href: '/treatments', label: 'Surgical Treatments' },
+  { href: '/blogs', label: 'Blogs' },
   { href: '/privacy-policy', label: 'Privacy Policy' },
   { href: '/terms-and-conditions', label: 'Terms & Conditions' },
-  { href: '/disclaimer', label: 'Disclaimer' },
 ];
 
 function isLegalHeading(line) {

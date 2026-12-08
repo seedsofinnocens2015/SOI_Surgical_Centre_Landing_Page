@@ -1,22 +1,67 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
-import { FaBars, FaXmark } from 'react-icons/fa6';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { FaBars, FaXmark, FaChevronDown } from 'react-icons/fa6';
 import { getAssetPathClient } from '@/app/utils/assetPath';
+import { SURGICAL_SPECIALTIES } from '@/app/data/surgicalConstants';
 import styles from './surgicalHeader.module.scss';
 
 const NAV_LINKS = [
-  { label: 'Home', href: '#home' },
-  { label: 'About Us', href: '#about-us' },
-  { label: 'Treatments', href: '#treatments' },
-  { label: 'Testimonials', href: '#testimonials' },
-  { label: 'Contact Us', href: '#contact-us', isButton: true },
+  { label: 'Home', href: '/' },
+  { label: 'About Us', href: '/about-us' },
+  {
+    label: 'Services',
+    href: '/services',
+    children: [
+      { label: 'All Services Overview', href: '/services' },
+      ...SURGICAL_SPECIALTIES.map((spec) => ({
+        label: spec.title,
+        href: spec.href,
+      })),
+    ],
+  },
+  { label: 'Doctors', href: '/doctors' },
+  { label: 'Centres', href: '/centres' },
+  { label: 'Blogs', href: '/blogs' },
+  { label: 'Book an Appointment', href: '/book-an-appointment', isButton: true },
 ];
 
 export default function SurgicalSubdomainHeader() {
+  const pathname = usePathname() || '/';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isServicesOpen, setIsServicesOpen] = useState(false);
+  const [isMobileServicesOpen, setIsMobileServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const closeDropdownTimerRef = useRef(null);
+
+  const openServicesDropdown = () => {
+    if (closeDropdownTimerRef.current) {
+      clearTimeout(closeDropdownTimerRef.current);
+      closeDropdownTimerRef.current = null;
+    }
+    setIsServicesOpen(true);
+  };
+
+  const scheduleCloseServicesDropdown = () => {
+    if (closeDropdownTimerRef.current) {
+      clearTimeout(closeDropdownTimerRef.current);
+    }
+    closeDropdownTimerRef.current = setTimeout(() => {
+      setIsServicesOpen(false);
+      closeDropdownTimerRef.current = null;
+    }, 180);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (closeDropdownTimerRef.current) {
+        clearTimeout(closeDropdownTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -26,7 +71,6 @@ export default function SurgicalSubdomainHeader() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Prevent background scroll when mobile menu is open
   useEffect(() => {
     if (isMobileMenuOpen) {
       document.body.style.overflow = 'hidden';
@@ -38,28 +82,21 @@ export default function SurgicalSubdomainHeader() {
     };
   }, [isMobileMenuOpen]);
 
-  const handleNavClick = (e, href) => {
-    if (href.startsWith('#')) {
-      e.preventDefault();
-      setIsMobileMenuOpen(false);
-      const targetId = href.replace('#', '');
-      if (targetId === 'home') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        window.history.pushState(null, '', ' ');
-        return;
-      }
-      const targetElement = document.getElementById(targetId);
-      if (targetElement) {
-        const headerOffset = 80;
-        const elementPosition = targetElement.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-        window.scrollTo({
-          top: offsetPosition,
-          behavior: 'smooth',
-        });
-        window.history.pushState(null, '', href);
-      }
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+    setIsServicesOpen(false);
+  }, [pathname]);
+
+  const isLinkActive = (link) => {
+    if (link.isButton) return pathname === link.href || pathname.startsWith(`${link.href}/`);
+    if (link.href === '/') return pathname === '/';
+    if (link.href === '/services') {
+      return pathname === '/services' || pathname.startsWith('/services/') || pathname.startsWith('/treatments');
     }
+    if (link.href === '/blogs') {
+      return pathname === '/blogs' || pathname.startsWith('/blogs/') || pathname.startsWith('/blog/');
+    }
+    return pathname === link.href || pathname.startsWith(`${link.href}/`);
   };
 
   return (
@@ -70,9 +107,8 @@ export default function SurgicalSubdomainHeader() {
       <div className="container">
         <div className={styles.headerInner}>
           <div className={styles.branding}>
-            <a
-              href="#home"
-              onClick={(e) => handleNavClick(e, '#home')}
+            <Link
+              href="/"
               className={styles.logoLink}
               aria-label="Seeds of Innocence Surgical Centre - Home"
             >
@@ -84,23 +120,75 @@ export default function SurgicalSubdomainHeader() {
                 priority
                 className={styles.logo}
               />
-            </a>
+            </Link>
           </div>
 
           {/* Desktop Navigation Menu */}
           <nav className={styles.desktopNav} aria-label="Main Navigation">
             <ul className={styles.navList}>
-              {NAV_LINKS.map((link) => (
-                <li key={link.label} className={styles.navItem}>
-                  <a
-                    href={link.href}
-                    onClick={(e) => handleNavClick(e, link.href)}
-                    className={link.isButton ? styles.ctaNavButton : styles.navLink}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
+              {NAV_LINKS.map((link) => {
+                const active = isLinkActive(link);
+                if (link.children) {
+                  return (
+                    <li
+                      key={link.label}
+                      className={`${styles.navItem} ${styles.dropdownItem}`}
+                      onMouseEnter={openServicesDropdown}
+                      onMouseLeave={scheduleCloseServicesDropdown}
+                    >
+                      <div className={styles.dropdownTriggerRow}>
+                        <Link
+                          href={link.href}
+                          className={`${styles.navLink} ${active ? styles.navLinkActive : ''}`}
+                        >
+                          {link.label}
+                        </Link>
+                        <button
+                          type="button"
+                          className={styles.dropdownToggleBtn}
+                          aria-expanded={isServicesOpen}
+                          aria-label="Toggle surgical services menu"
+                          onClick={() => setIsServicesOpen((prev) => !prev)}
+                        >
+                          <FaChevronDown size={11} aria-hidden="true" />
+                        </button>
+                      </div>
+                      {isServicesOpen && (
+                        <ul className={styles.dropdownMenu}>
+                          {link.children.map((child) => (
+                            <li key={child.href}>
+                              <Link
+                                href={child.href}
+                                className={`${styles.dropdownLink} ${
+                                  pathname === child.href ? styles.dropdownLinkActive : ''
+                                }`}
+                                onClick={() => setIsServicesOpen(false)}
+                              >
+                                {child.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  );
+                }
+
+                return (
+                  <li key={link.label} className={styles.navItem}>
+                    <Link
+                      href={link.href}
+                      className={
+                        link.isButton
+                          ? styles.ctaNavButton
+                          : `${styles.navLink} ${active ? styles.navLinkActive : ''}`
+                      }
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </nav>
 
@@ -132,13 +220,19 @@ export default function SurgicalSubdomainHeader() {
             aria-label="Mobile Navigation"
           >
             <div className={styles.mobileDrawerHeader}>
-              <Image
-                src={getAssetPathClient('/assets/img/Header Logo.svg')}
-                alt="Seeds of Innocence Surgical Centre"
-                width={190}
-                height={42}
-                className={styles.mobileLogo}
-              />
+              <Link
+                href="/"
+                onClick={() => setIsMobileMenuOpen(false)}
+                aria-label="Seeds of Innocence Surgical Centre - Home"
+              >
+                <Image
+                  src={getAssetPathClient('/assets/img/Header Logo.svg')}
+                  alt="Seeds of Innocence Surgical Centre"
+                  width={190}
+                  height={42}
+                  className={styles.mobileLogo}
+                />
+              </Link>
               <button
                 type="button"
                 className={styles.mobileCloseBtn}
@@ -149,17 +243,73 @@ export default function SurgicalSubdomainHeader() {
               </button>
             </div>
             <ul className={styles.mobileNavList}>
-              {NAV_LINKS.map((link) => (
-                <li key={link.label} className={styles.mobileNavItem}>
-                  <a
-                    href={link.href}
-                    onClick={(e) => handleNavClick(e, link.href)}
-                    className={link.isButton ? styles.mobileCtaButton : styles.mobileNavLink}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
+              {NAV_LINKS.map((link) => {
+                const active = isLinkActive(link);
+                if (link.children) {
+                  return (
+                    <li key={link.label} className={styles.mobileNavItem}>
+                      <div className={styles.mobileAccordionRow}>
+                        <Link
+                          href={link.href}
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className={`${styles.mobileNavLink} ${active ? styles.mobileNavLinkActive : ''}`}
+                          style={{ flex: 1 }}
+                        >
+                          {link.label}
+                        </Link>
+                        <button
+                          type="button"
+                          className={styles.mobileAccordionBtn}
+                          aria-expanded={isMobileServicesOpen}
+                          aria-label="Expand surgical services"
+                          onClick={() => setIsMobileServicesOpen((prev) => !prev)}
+                        >
+                          <FaChevronDown
+                            size={12}
+                            style={{
+                              transform: isMobileServicesOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                              transition: 'transform 0.2s ease',
+                            }}
+                          />
+                        </button>
+                      </div>
+                      {isMobileServicesOpen && (
+                        <ul className={styles.mobileSubList}>
+                          {link.children.map((child) => (
+                            <li key={child.href}>
+                              <Link
+                                href={child.href}
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className={`${styles.mobileSubLink} ${
+                                  pathname === child.href ? styles.mobileSubLinkActive : ''
+                                }`}
+                              >
+                                {child.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  );
+                }
+
+                return (
+                  <li key={link.label} className={styles.mobileNavItem}>
+                    <Link
+                      href={link.href}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className={
+                        link.isButton
+                          ? styles.mobileCtaButton
+                          : `${styles.mobileNavLink} ${active ? styles.mobileNavLinkActive : ''}`
+                      }
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </div>

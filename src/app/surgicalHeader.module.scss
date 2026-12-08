@@ -64,15 +64,90 @@
 .navList {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 22px;
   list-style: none;
   margin: 0;
   padding: 0;
+
+  @media (max-width: 1199px) {
+    gap: 14px;
+  }
 }
 
 .navItem {
   margin: 0;
   padding: 0;
+}
+
+.dropdownItem {
+  position: relative;
+}
+
+.dropdownTriggerRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dropdownToggleBtn {
+  background: none;
+  border: 0;
+  padding: 4px;
+  color: #475569;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    color: #df3655;
+  }
+}
+
+.dropdownMenu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 310px;
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 10px 8px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12);
+  z-index: 1100;
+
+  /* Invisible hover bridge so moving the cursor from Services into the menu never leaves a gap */
+  &::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 0;
+    right: 0;
+    height: 12px;
+  }
+}
+
+.dropdownLink {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #334155;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background-color: #fff1f3;
+    color: #df3655;
+  }
+}
+
+.dropdownLinkActive {
+  background-color: #fff1f3;
+  color: #df3655;
 }
 
 .navLink {
@@ -100,6 +175,14 @@
   }
 
   &:hover::after {
+    width: 100%;
+  }
+}
+
+.navLinkActive {
+  color: #df3655;
+
+  &::after {
     width: 100%;
   }
 }
@@ -216,7 +299,57 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.mobileAccordionRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mobileAccordionBtn {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #334155;
+  cursor: pointer;
+}
+
+.mobileSubList {
+  list-style: none;
+  margin: 4px 0 6px 12px;
+  padding: 0 0 0 10px;
+  border-left: 2px solid #f8d7de;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mobileSubLink {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #475569;
+  text-decoration: none;
+  padding: 7px 10px;
+  border-radius: 6px;
+
+  &:hover {
+    color: #df3655;
+    background-color: #fff1f3;
+  }
+}
+
+.mobileSubLinkActive {
+  color: #df3655;
+  background-color: #fff1f3;
 }
 
 .mobileNavItem {
@@ -238,6 +371,11 @@
     color: #df3655;
     background-color: #fff1f3;
   }
+}
+
+.mobileNavLinkActive {
+  color: #df3655;
+  background-color: #fff1f3;
 }
 
 .mobileCtaButton {

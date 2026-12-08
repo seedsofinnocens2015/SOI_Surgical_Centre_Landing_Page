@@ -2,10 +2,10 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import Link from 'next/link';
 import { getAssetPathClient } from '../../utils/assetPath';
-import { submitBookAppointment, submitSurgicalConsultation } from '../../utils/websiteForms';
+import { submitBookAppointment } from '../../utils/websiteForms';
 import { getThankYouUrl, THANK_YOU_TYPE } from '../../utils/thankYou';
+import SurgicalEnquiryForm from '../SurgicalEnquiryForm';
 import centresAllData from '../../data/centres-data.json';
 
 const centresData = centresAllData.centres;
@@ -16,7 +16,6 @@ const INTERNATIONAL_FORM_CENTRES = [
   'Mabela, Muscat, Oman',
 ];
 const APPOINTMENT_SUBMITTED_KEY = 'soi_appointment_submitted';
-const SURGICAL_CENTRES = ['Gurgaon', 'Lucknow', 'Delhi', 'Noida', 'Ghaziabad', 'Meerut', 'Kolkata'];
 
 const PageHeading = ({ data }) => {
   const router = useRouter();
@@ -34,6 +33,7 @@ const PageHeading = ({ data }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setIsSubmitting(true);
     const formData = new FormData(e.target);
     const dataObj = {
@@ -41,13 +41,8 @@ const PageHeading = ({ data }) => {
       phone: formData.get('phone'),
       // Only international banners collect an email address.
       email: centreRegion === 'international' ? formData.get('email') : '',
-      center: formData.get('center'),
-      message: isSurgicalForm
-        ? formData.get('message') || ''
-        : 'Appointment requested from header form',
-      ...(isSurgicalForm && {
-        captchaAccepted: formData.get('captchaAccepted') === 'on',
-      }),
+      center: formData.get('center') || '',
+      message: 'Appointment requested from header form',
     };
 
     if (!dataObj.center) {
@@ -57,11 +52,9 @@ const PageHeading = ({ data }) => {
     }
 
     try {
-      const submitForm = isSurgicalForm ? submitSurgicalConsultation : submitBookAppointment;
-      const { ok, data: result } = await submitForm({
+      const { ok, data: result } = await submitBookAppointment({
         ...dataObj,
         ...(centreRegion === 'international' && { source: 'International Centre Banner' }),
-        ...(isSurgicalForm && { source: 'Surgical Center Banner' }),
       });
       if (ok) {
         if (typeof window !== 'undefined') {
@@ -132,58 +125,62 @@ const PageHeading = ({ data }) => {
           <div className="col-lg-4 d-none d-lg-block" />
         ) : !hideAppointmentForm ? (
           <div className="col-lg-4 col-md-6 col-sm-12">
-            <div className="cs_header_form_wrapper" style={{ position: 'relative', overflow: 'hidden' }}>
-              <div style={{ filter: isSubmitting ? 'blur(2px)' : 'none', transition: 'filter 0.2s ease', pointerEvents: isSubmitting ? 'none' : 'auto' }}>
-                <div className="cs_header_form_title">Book your<br/><span className="cs_accent_color cs_blink_soft" style={{ fontWeight: '700' }}> Free Consultation </span></div>
-
-                <form onSubmit={handleSubmit}>
-                  <div className="cs_form_group">
-                    <input
-                      type="text"
-                      name="name"
-                      placeholder="Full Name *"
-                      required
-                      className="cs_form_field"
-                    />
-                  </div>
-                  <div className="cs_form_group">
-                    <input
-                      type="tel"
-                      name="phone"
-                      placeholder={centreRegion === 'international' ? 'Phone Number with Country Code *' : 'Phone Number *'}
-                      required
-                      className="cs_form_field"
-                      data-allow-international-phone={centreRegion === 'international' ? 'true' : undefined}
-                      maxLength={centreRegion === 'international' ? 16 : undefined}
-                      inputMode={centreRegion === 'international' ? 'tel' : undefined}
-                      pattern={centreRegion === 'international' ? '[+]?[0-9]{7,15}' : undefined}
-                    />
-                  </div>
-                  {centreRegion === 'international' && (
-                    <div className="cs_form_group">
-                      <input
-                        type="email"
-                        name="email"
-                        placeholder="Email Address *"
-                        required
-                        className="cs_form_field"
-                      />
-                    </div>
-                  )}
-                  <div className="cs_form_group">
-                    <select
-                      name="center"
-                      className="cs_form_field"
-                      defaultValue=""
-                      required
-                    >
-                      <option value="">Select Centre</option>
-                      {isSurgicalForm ? (
-                        SURGICAL_CENTRES.map((center) => (
-                          <option key={center} value={center}>{center}</option>
-                        ))
-                      ) : (
-                        <>
+            <div
+              className={`cs_header_form_wrapper ${isSurgicalForm ? 'cs_header_form_wrapper_surgical' : ''}`}
+              style={{ position: 'relative', overflow: 'hidden' }}
+            >
+              <div className="cs_header_form_title">Book your<br/><span className="cs_accent_color cs_blink_soft" style={{ fontWeight: '700' }}> Free Consultation </span></div>
+              {isSurgicalForm ? (
+                <SurgicalEnquiryForm
+                  variant="compact"
+                  source="Surgical Center Banner"
+                  idPrefix="hero-surgical"
+                />
+              ) : (
+                <>
+                  <div style={{ filter: isSubmitting ? 'blur(2px)' : 'none', transition: 'filter 0.2s ease', pointerEvents: isSubmitting ? 'none' : 'auto' }}>
+                    <form onSubmit={handleSubmit}>
+                      <div className="cs_form_group">
+                        <input
+                          type="text"
+                          name="name"
+                          placeholder="Full Name *"
+                          required
+                          className="cs_form_field"
+                        />
+                      </div>
+                      <div className="cs_form_group">
+                        <input
+                          type="tel"
+                          name="phone"
+                          placeholder={centreRegion === 'international' ? 'Phone Number with Country Code *' : 'Phone Number *'}
+                          required
+                          className="cs_form_field"
+                          data-allow-international-phone={centreRegion === 'international' ? 'true' : undefined}
+                          maxLength={centreRegion === 'international' ? 16 : undefined}
+                          inputMode={centreRegion === 'international' ? 'tel' : undefined}
+                          pattern={centreRegion === 'international' ? '[+]?[0-9]{7,15}' : undefined}
+                        />
+                      </div>
+                      {centreRegion === 'international' && (
+                        <div className="cs_form_group">
+                          <input
+                            type="email"
+                            name="email"
+                            placeholder="Email Address *"
+                            required
+                            className="cs_form_field"
+                          />
+                        </div>
+                      )}
+                      <div className="cs_form_group">
+                        <select
+                          name="center"
+                          className="cs_form_field"
+                          defaultValue=""
+                          required
+                        >
+                          <option value="">Select Centre</option>
                           {centreRegion !== 'international' && (
                             <optgroup label="India Centres">
                               {appointmentCentres
@@ -206,57 +203,35 @@ const PageHeading = ({ data }) => {
                                     ))}
                             </optgroup>
                           )}
-                        </>
-                      )}
-                    </select>
+                        </select>
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="cs_btn cs_style_1 cs_color_1 cs_header_form_btn"
+                      >
+                        <span>{isSubmitting ? 'Submitting...' : 'Book Appointment'}</span>
+                      </button>
+                    </form>
                   </div>
-                  {isSurgicalForm && (
-                    <>
-                      <div className="cs_form_group">
-                        <textarea
-                          name="message"
-                          placeholder="Message (Optional)"
-                          className="cs_form_field"
-                          rows={1}
-                        />
-                      </div>
-                      <div className="cs_form_group">
-                        <label className="soi_surgical_consent_check">
-                          <input type="checkbox" name="captchaAccepted" required />
-                          <span>
-                            By clicking &quot;Book Appointment&quot;, you agree to our{' '}
-                            <Link href="/privacy-policy/">Privacy Policy</Link> and{' '}
-                            <Link href="/terms-and-conditions/">T&amp;C</Link> *
-                          </span>
-                        </label>
-                      </div>
-                    </>
+                  {isSubmitting && (
+                    <div style={{
+                      position: 'absolute',
+                      inset: 0,
+                      backgroundColor: 'rgba(255, 255, 255, 0.45)',
+                      backdropFilter: 'blur(2px)',
+                      WebkitBackdropFilter: 'blur(2px)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      zIndex: 3,
+                      fontWeight: '600',
+                      color: '#1f2b3a',
+                    }}>
+                      Processing your request...
+                    </div>
                   )}
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="cs_btn cs_style_1 cs_color_1 cs_header_form_btn"
-                  >
-                    <span>{isSubmitting ? 'Submitting...' : 'Book Appointment'}</span>
-                  </button>
-                </form>
-              </div>
-              {isSubmitting && (
-                <div style={{
-                  position: 'absolute',
-                  inset: 0,
-                  backgroundColor: 'rgba(255, 255, 255, 0.45)',
-                  backdropFilter: 'blur(2px)',
-                  WebkitBackdropFilter: 'blur(2px)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  zIndex: 3,
-                  fontWeight: '600',
-                  color: '#1f2b3a',
-                }}>
-                  Processing your request...
-                </div>
+                </>
               )}
             </div>
           </div>

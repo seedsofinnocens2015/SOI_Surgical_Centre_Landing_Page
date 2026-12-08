@@ -5,7 +5,6 @@ import AccentHeading from '@/app/Components/AccentHeading';
 import FAQAccordion from '@/app/Components/FAQAccordion';
 import PageHeading from '@/app/Components/PageHeading';
 import Section from '@/app/Components/Section';
-import TestimonialSection from '@/app/Components/TestimonialSection';
 import SeoRawHead from '@/app/Components/SeoRawHead';
 import { getAssetPath } from '@/app/utils/assetPath';
 import {
@@ -16,6 +15,12 @@ import {
   withoutEmptyValues,
 } from '@/app/utils/seoMetadata';
 import surgicalCenterData from '@/app/data/surgicalCenterData.json';
+import {
+  SURGICAL_FACILITIES,
+  SURGICAL_SPECIALTIES,
+} from '@/app/data/surgicalConstants';
+import { getSurgicalDoctorsData } from '@/app/data/surgicalDoctorsData';
+import { getSurgicalCentresList } from '@/app/data/surgicalCentresData';
 import styles from './surgicalCenter.module.scss';
 import SurgicalConsultationModal from './SurgicalConsultationModal';
 import SurgicalContactSection from './SurgicalContactSection';
@@ -26,27 +31,29 @@ export async function generateMetadata() {
   const fallbackTitle = surgicalCenterData?.seo?.title
     ? `${surgicalCenterData.seo.title} | Advanced Gynecological Surgery`
     : 'Seeds of Innocence Surgical Centre | Advanced Laparoscopic & Hysteroscopic Surgery';
-  const fallbackDesc = surgicalCenterData?.seo?.description ||
-    'Seeds of Innocence (SOI) Surgical Centre offers state-of-the-art laparoscopic and hysteroscopic procedures for fibroids, polyps, endometriosis, and fertility preservation in Delhi NCR.';
+  const fallbackDesc =
+    surgicalCenterData?.seo?.description ||
+    'Seeds of Innocence (SOI) Surgical Centre offers laparoscopic, hysteroscopic, urogynecology, obstetric, and preventive gynecological care.';
   const canonicalUrl = 'https://soisurgicalcentre.seedsofinnocens.com/';
 
-  // Attempt to fetch SEO overrides if available in CMS / SEO Panel
   const seo = await fetchResolvedSeo('/seeds-of-innocens-surgical-center').catch(() => null);
 
   const title = seo?.pageTitle || fallbackTitle;
   const description = seo?.metaDescription || fallbackDesc;
   const keywords = seo?.metaKeyword ? toKeywords(seo.metaKeyword) : undefined;
-  const robots = seo?.robot ? toRobots(seo.robot) : {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  };
+  const robots = seo?.robot
+    ? toRobots(seo.robot)
+    : {
+        index: true,
+        follow: true,
+        googleBot: {
+          index: true,
+          follow: true,
+          'max-video-preview': -1,
+          'max-image-preview': 'large',
+          'max-snippet': -1,
+        },
+      };
 
   const ogImage = seo?.ogImage || seo?.itemImage || seo?.twitterImageSrc || '';
   const openGraphImages = ogImage
@@ -63,8 +70,8 @@ export async function generateMetadata() {
   const twitterImages = seo?.twitterImageSrc
     ? [seo.twitterImageSrc]
     : ogImage
-    ? [ogImage]
-    : ['/assets/img/Services/OpenSurgery.webp'];
+      ? [ogImage]
+      : ['/assets/img/Services/OpenSurgery.webp'];
 
   return {
     metadataBase: new URL('https://soisurgicalcentre.seedsofinnocens.com'),
@@ -108,531 +115,351 @@ export async function generateMetadata() {
   };
 }
 
-const SPECIALIZED_CONDITIONS = [
-  {
-    icon: '🌸',
-    title: 'Laparoscopic Myomectomy',
-    description:
-      'Precision keyhole removal of single or multiple uterine fibroids with multilayer suturing to preserve future pregnancy carrying capacity.',
-  },
-  {
-    icon: '🔬',
-    title: 'Operative Hysteroscopy',
-    description:
-      'Incision-free diagnosis and removal of endometrial polyps, uterine septum, and retained tissue with same-day discharge.',
-  },
-  {
-    icon: '🩺',
-    title: 'Endometriosis & Chocolate Cysts',
-    description:
-      'Advanced laparoscopic excision of deep infiltrating endometriosis and ovarian endometriomas, relieving chronic pelvic pain.',
-  },
-  {
-    icon: '✨',
-    title: 'Tubal Cannulation & Recanalization',
-    description:
-      'Hysteroscopic and laparoscopic opening of blocked fallopian tubes to re-establish natural fertility without immediate IVF.',
-  },
-  {
-    icon: '🛡️',
-    title: 'Asherman’s Syndrome (Adhesiolysis)',
-    description:
-      'Gentle hysteroscopic separation of intrauterine adhesions with specialized anti-adhesion barriers to restore healthy menstrual flow.',
-  },
-  {
-    icon: '⚡',
-    title: 'Laparoscopic Ovarian Drilling (LOD)',
-    description:
-      'Minimally invasive electrocautery micropuncture for medication-resistant PCOS to restore spontaneous ovulatory cycles.',
-  },
+const OVERVIEW_PILLARS = [
+  'Minimally Invasive Keyhole & Hysteroscopic Focus',
+  'Fertility-Conscious Surgical Planning',
+  'Dedicated Care Coordination & Counseling',
+  'Multidisciplinary Gynecological & Obstetric Support',
 ];
-
-const DAYCARE_BENEFITS = [
-  'Zero Visible Surgical Scars',
-  'Same-Day / 24-Hour Discharge',
-  'Minimal Blood Loss & Gentle Recovery',
-  'Return to Work in 3–5 Days',
-  '100% Cashless Insurance / TPA Support',
-];
-
-const surgicalTestimonialsData = {
-  sectionTitle: {
-    part1: 'PATIENT',
-    part2: 'TESTIMONIALS',
-  },
-  sectionSubtitle: {
-    part1: 'Hear from our patients who experienced compassionate, minimally invasive surgical care.',
-    part2: '',
-  },
-  description: '',
-  thumbnail: '/assets/img/new.svg',
-  testimonials: [
-    {
-      rating: 5,
-      subtitle:
-        'I had multiple fibroids and was very nervous about surgery. At Seeds of Innocence, the surgical team performed keyhole laparoscopy. Pain was negligible, incisions were tiny, and I was back on my feet the next day. Forever grateful!',
-      avatar: '/assets/img/1.png',
-      name: 'Sunita Verma',
-      position: 'Patient, New Delhi',
-    },
-    {
-      rating: 5,
-      subtitle:
-        'After two years of fertility struggles, Dr. Gauri and the team identified and removed a uterine polyp via operative hysteroscopy. The care, explanation, and advanced equipment gave us complete peace of mind.',
-      avatar: '/assets/img/2.png',
-      name: 'Priya & Rahul Sharma',
-      position: 'Happy Couple, Noida',
-    },
-    {
-      rating: 5,
-      subtitle:
-        'The specialized laparoscopic surgery for endometriosis relieved years of severe pelvic pain. The doctors explained every step with compassion. Highly recommend SOI Surgical Centre for any gynecological procedure.',
-      avatar: '/assets/img/3.png',
-      name: 'Neha Agarwal',
-      position: 'Patient, Gurugram',
-    },
-    {
-      rating: 5,
-      subtitle:
-        'From initial consultation to post-operative recovery, everything was seamless. The surgeons handled my tubal cannulation with precision. Seeds of Innocence gave us hope when other clinics could not.',
-      avatar: '/assets/img/1.png',
-      name: 'Anjali & Vikram Singh',
-      position: 'Patients, Lucknow',
-    },
-    {
-      rating: 5,
-      subtitle:
-        'I was admitted for an ovarian cystectomy. The daycare setup was so efficient that I was discharged within 24 hours with negligible pain. Highly professional doctors and caring nursing staff.',
-      avatar: '/assets/img/2.png',
-      name: 'Meenakshi Roy',
-      position: 'Patient, Kolkata',
-    },
-    {
-      rating: 5,
-      subtitle:
-        'Diagnosed with a uterine septum that caused recurrent miscarriages. The hysteroscopic resection at SOI was quick and painless. Today I am 6 months pregnant. Thank you SOI team!',
-      avatar: '/assets/img/3.png',
-      name: 'Kavita Choudhary',
-      position: 'Patient, Ghaziabad',
-    },
-  ],
-};
 
 export default function SurgicalCenterSubdomainPage() {
-  const {
-    hero,
-    patientChoice,
-    introduction,
-    additionalContent,
-    treatments,
-    procedures,
-    whyChoose,
-    leadershipTeam,
-    expertTeam,
-    about,
-    journey,
-    cta,
-    faqs,
-  } = surgicalCenterData;
-
-  const surgicalProcedures = treatments?.procedures || procedures || [];
-  const leadersList = leadershipTeam?.leaders || expertTeam?.doctors || [];
+  const { hero, about, journey, faqs } = surgicalCenterData;
+  const { leadDoctors } = getSurgicalDoctorsData();
+  const surgicalCentres = getSurgicalCentresList();
 
   return (
     <>
       <SeoRawHead pageUrl="/seeds-of-innocens-surgical-center" />
       <main className={styles.page} id="home">
-      {/* 1. Hero Section (Home) */}
-      <Section
-        className="cs_page_heading cs_bg_filed cs_center"
-        backgroundImage={hero.backgroundImage}
-      >
-        <div id="hero-form" style={{ width: '100%' }}>
-          <PageHeading data={{ uspTitle: hero.title, formType: 'surgical', hideStatsGrid: true }} />
-        </div>
-      </Section>
-
-      {/* 2. Top Introduction & Patient Choice */}
-      <Section className={styles.heroIntro} topSpaceLg="45" topSpaceMd="55" bottomSpaceLg="45" bottomSpaceMd="55">
-        <div className="container">
-          <AccentHeading className={styles.centerHeading}>{hero.contentHeading}</AccentHeading>
-          <p>{hero.description}</p>
-          <AccentHeading className={styles.centerHeading}>{patientChoice.heading}</AccentHeading>
-          <div className="row cs_gap_y_20">
-            {patientChoice.items.map((item) => (
-              <div className="col-lg col-md-6" key={item}>
-                <div className={styles.statCard}>{item}</div>
-              </div>
-            ))}
+        {/* 1. Hero Section with Surgical Centre Introduction & Appointment Form */}
+        <Section
+          className="cs_page_heading cs_bg_filed cs_center"
+          backgroundImage={hero.backgroundImage}
+        >
+          <div id="hero-form" style={{ width: '100%' }}>
+            <PageHeading
+              data={{
+                uspTitle: hero.title,
+                formType: 'surgical',
+                hideStatsGrid: true,
+              }}
+            />
           </div>
-        </div>
-      </Section>
+        </Section>
 
-      {additionalContent?.length > 0 && (
-        <Section topSpaceLg="70" topSpaceMd="90" bottomSpaceLg="70" bottomSpaceMd="90">
+        {/* 2. Centre Overview */}
+        <Section className={styles.heroIntro} topSpaceLg="55" topSpaceMd="65" bottomSpaceLg="55" bottomSpaceMd="65">
           <div className="container">
-            <div className={styles.introAdditionalContent}>
-              {additionalContent.map((block, idx) => (
-                <div key={idx} className={styles.introContentBlock}>
-                  <AccentHeading
-                    level={block.tag === 'h3' ? 3 : 2}
-                    className={styles.centerHeading}
-                  >
-                    {block.heading}
-                  </AccentHeading>
-                  {block.paragraphs.map((para, pIdx) => (
-                    <p key={pIdx} className={styles.bodyText}>
-                      {para}
-                    </p>
-                  ))}
-
-                  {/* Place the surgical image nicely after the first content block */}
-                  {idx === 0 && introduction?.image && (
-                    <div className={styles.centerContentImage}>
-                      <Image
-                        src={getAssetPath(introduction.image)}
-                        alt={introduction.imageAlt || 'Seeds of Innocence Surgical Centre'}
-                        width={820}
-                        height={460}
-                        sizes="(max-width: 991px) 100vw, 820px"
-                        priority
-                      />
-                    </div>
-                  )}
+            <AccentHeading level={1} className={styles.centerHeading}>
+              Seeds of Innocence Surgical Centre Overview
+            </AccentHeading>
+            <p>
+              {about?.paragraphs?.[0] ||
+                'Seeds of Innocence Surgical Centre provides specialized gynecological, hysteroscopic, laparoscopic, obstetric, and preventive women’s health services with an emphasis on patient safety, clinical clarity, and fertility-conscious care.'}
+            </p>
+            <div className="row cs_gap_y_20">
+              {OVERVIEW_PILLARS.map((item) => (
+                <div className="col-lg-3 col-md-6" key={item}>
+                  <div className={styles.statCard}>{item}</div>
                 </div>
               ))}
             </div>
+            <div className="text-center mt-4">
+              <div className={styles.inlineActionRow} style={{ justifyContent: 'center' }}>
+                <Link href="/book-an-appointment" className={styles.primaryPillBtn}>
+                  Book an Appointment
+                </Link>
+                <Link href="/about-us" className={styles.secondaryPillBtn}>
+                  Learn About Our Centre
+                </Link>
+              </div>
+            </div>
           </div>
         </Section>
-      )}
 
-      {/* 3. Treatments & Procedures Section (#treatments) */}
-      <section id="treatments" style={{ scrollMarginTop: '85px' }}>
-        <Section className={styles.softSection} topSpaceLg="70" topSpaceMd="90" bottomSpaceLg="70" bottomSpaceMd="90">
+        {/* 3. Five Specialty Highlights Linking to Their Pages */}
+        <section id="specialties" style={{ scrollMarginTop: '85px' }}>
+          <Section className={styles.softSection} topSpaceLg="70" topSpaceMd="85" bottomSpaceLg="70" bottomSpaceMd="85">
+            <div className="container">
+              <div className={styles.sectionBadgeWrapper}>
+                <span className={styles.sectionBadge}>Our Five Specialties</span>
+                <h2 className={styles.aboutMainTitle}>
+                  Specialized Women&apos;s <span className="cs_accent_color">Surgical Care</span>
+                </h2>
+                <p className={styles.aboutMainSubtitle}>
+                  Explore our five dedicated gynecological and surgical departments. Treatment suitability is evaluated individually with a qualified specialist.
+                </p>
+              </div>
+
+              <div className="row cs_gap_y_30">
+                {SURGICAL_SPECIALTIES.map((specialty, index) => (
+                  <div
+                    className={index < 3 ? 'col-lg-4 col-md-6' : 'col-lg-6 col-md-6'}
+                    key={specialty.slug}
+                  >
+                    <article className={styles.specialtyOverviewCard}>
+                      <div className={styles.specialtyOverviewImage}>
+                        <Image
+                          src={getAssetPath(specialty.image)}
+                          alt={specialty.title}
+                          width={560}
+                          height={320}
+                          sizes="(max-width: 767px) 100vw, 33vw"
+                        />
+                      </div>
+                      <div className={styles.specialtyOverviewBody}>
+                        <span className={styles.relatedBadge}>{specialty.badge}</span>
+                        <h3>{specialty.title}</h3>
+                        <p>{specialty.summary}</p>
+                        <ul>
+                          {specialty.procedures.slice(0, 4).map((proc) => (
+                            <li key={proc.id}>{proc.title}</li>
+                          ))}
+                          {specialty.procedures.length > 4 && (
+                            <li>+{specialty.procedures.length - 4} more procedures</li>
+                          )}
+                        </ul>
+                        <div style={{ marginTop: 'auto' }}>
+                          <Link href={specialty.href} className={styles.learnMore}>
+                            Explore {specialty.shortTitle} →
+                          </Link>
+                        </div>
+                      </div>
+                    </article>
+                  </div>
+                ))}
+              </div>
+
+              <div className="text-center mt-5">
+                <Link href="/services" className={styles.primaryPillBtn}>
+                  View All Services &amp; Procedures
+                </Link>
+              </div>
+            </div>
+          </Section>
+        </section>
+
+        {/* 4. Doctor Highlights Linking to Doctors */}
+        {leadDoctors.length > 0 && (
+          <Section topSpaceLg="65" topSpaceMd="75" bottomSpaceLg="65" bottomSpaceMd="75">
+            <div className="container">
+              <div className={styles.sectionBadgeWrapper}>
+                <span className={styles.sectionBadge}>Clinical Leadership</span>
+                <h2 className={styles.aboutMainTitle}>
+                  Meet Our <span className="cs_accent_color">Specialists</span>
+                </h2>
+                <p className={styles.aboutMainSubtitle}>
+                  Experienced gynecologists, fertility specialists, and endoscopic surgeons guiding patient-centred care.
+                </p>
+              </div>
+
+              <div className={`row cs_gap_y_35 ${styles.leadershipList}`}>
+                {leadDoctors.map((leader) => (
+                  <div className="col-12" key={leader.slug}>
+                    <div className={styles.leaderRowCard}>
+                      <div className={styles.leaderPortraitWrapper}>
+                        <Image
+                          src={getAssetPath(leader.image)}
+                          alt={leader.name}
+                          width={280}
+                          height={350}
+                          className={styles.leaderPortraitImg}
+                          loading="lazy"
+                        />
+                      </div>
+                      <div className={styles.leaderContent}>
+                        <div className={styles.leaderHeader}>
+                          <div className={styles.leaderTitleArea}>
+                            <h3>
+                              <Link href={`/doctors#${leader.slug}`}>{leader.name}</Link>
+                            </h3>
+                            <div className={styles.leaderRole}>{leader.role}</div>
+                            {leader.qualification && (
+                              <div className={styles.leaderDegrees}>{leader.qualification}</div>
+                            )}
+                          </div>
+
+                          <div className={styles.leaderMeta}>
+                            {leader.experience && (
+                              <span>
+                                <FaSuitcase aria-hidden="true" />
+                                {leader.experience}
+                              </span>
+                            )}
+                            {leader.location && (
+                              <span>
+                                <FaLocationDot aria-hidden="true" />
+                                {leader.location}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {leader.bio?.[0] && <p className={styles.leaderBio}>{leader.bio[0]}</p>}
+
+                        <div className="mt-3">
+                          <Link href={`/doctors#${leader.slug}`} className={styles.learnMore}>
+                            View Doctor Profile →
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="text-center mt-4">
+                <Link href="/doctors" className={styles.secondaryPillBtn}>
+                  View All Doctors
+                </Link>
+              </div>
+            </div>
+          </Section>
+        )}
+
+        {/* 5. Facilities & Infrastructure Section */}
+        <Section className={styles.journeySection} topSpaceLg="65" topSpaceMd="80" bottomSpaceLg="65" bottomSpaceMd="80">
           <div className="container">
             <div className={styles.sectionBadgeWrapper}>
-              <span className={styles.sectionBadge}>
-                {treatments?.heading || 'Our Surgical Treatments'}
-              </span>
+              <span className={styles.sectionBadge}>Facilities &amp; Infrastructure</span>
               <h2 className={styles.aboutMainTitle}>
-                {treatments?.subheading ? (
-                  <span>
-                    Advanced Gynecological Surgeries for{' '}
-                    <span className="cs_accent_color">Women’s Health & Reproductive Well-being</span>
-                  </span>
-                ) : (
-                  <span>
-                    Our <span className="cs_accent_color">Surgical Treatments</span>
-                  </span>
-                )}
+                Designed for Safe, <span className="cs_accent_color">Patient-Centred Care</span>
               </h2>
               <p className={styles.aboutMainSubtitle}>
-                {treatments?.description ||
-                  'Our surgical treatment services are aimed at treating various gynecologic conditions that may affect patient’s health, well-being and fertility.'}
+                Modern surgical setups and coordinated clinical workflows supporting diagnostic, daycare, and inpatient gynecological procedures.
               </p>
             </div>
-
-            {/* 8 Surgical Treatments Procedures Cards */}
             <div className="row cs_gap_y_30">
-              {surgicalProcedures.map((procedure, index) => (
-                <div className="col-lg-3 col-md-6" key={procedure.title}>
-                  <article className={styles.serviceCard}>
-                    <span className={styles.cardNumber}>{String(index + 1).padStart(2, '0')}</span>
-                    <h3>{procedure.title}</h3>
-                    <p>{procedure.description}</p>
+              {SURGICAL_FACILITIES.map((facility, idx) => (
+                <div className="col-lg-3 col-md-6" key={facility.title}>
+                  <article className={styles.journeyCard}>
+                    <span>{String(idx + 1).padStart(2, '0')}</span>
+                    <h3>{facility.title}</h3>
+                    <p>{facility.description}</p>
                   </article>
                 </div>
               ))}
             </div>
+          </div>
+        </Section>
 
-            {/* Specialized Conditions & Treatments Grid */}
-            <div className={styles.treatmentsGridHeader}>
-              <AccentHeading level={3} className={styles.centerHeading}>
-                Specialized Conditions We Treat
+        {/* 6. Patient Care Journey */}
+        {journey?.steps?.length > 0 && (
+          <Section topSpaceLg="65" topSpaceMd="80" bottomSpaceLg="55" bottomSpaceMd="70">
+            <div className="container">
+              <AccentHeading className={styles.centerHeading}>
+                {journey.heading}
               </AccentHeading>
-              <p style={{ color: '#64748b', fontSize: '15px', margin: 0 }}>
-                Comprehensive surgical solutions tailored specifically for women’s reproductive health and fertility preservation.
-              </p>
-            </div>
-
-            <div className={`row cs_gap_y_20 ${styles.treatmentsConditionsGrid}`}>
-              {SPECIALIZED_CONDITIONS.map((cond) => (
-                <div className="col-lg-4 col-md-6" key={cond.title}>
-                  <div className={styles.conditionCard}>
-                    <div className={styles.conditionIcon} aria-hidden="true">
-                      {cond.icon}
-                    </div>
-                    <div>
-                      <h4>{cond.title}</h4>
-                      <p>{cond.description}</p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Daycare Surgical Advantage Strip */}
-            <div className={styles.daycareStrip}>
-              <div className={styles.daycareStripHeading}>
-                The Seeds of Innocence <span>Daycare Advantage</span>
-              </div>
-              <div className={styles.daycareGrid}>
-                {DAYCARE_BENEFITS.map((benefit) => (
-                  <div className={styles.daycareItem} key={benefit}>
-                    <span className={styles.checkMark}>✓</span>
-                    <span>{benefit}</span>
+              <div className="row cs_gap_y_30">
+                {journey.steps.map((step) => (
+                  <div className="col-lg-3 col-md-6" key={step.number}>
+                    <article className={styles.journeyCard} style={{ border: '1px solid #e2e8f0' }}>
+                      <span>{step.number}</span>
+                      <h3>{step.title}</h3>
+                      <p>{step.description}</p>
+                    </article>
                   </div>
                 ))}
               </div>
             </div>
-          </div>
-        </Section>
-      </section>
+          </Section>
+        )}
 
-      {/* 4. Why Choose Us Section */}
-      <Section topSpaceLg="70" topSpaceMd="90" bottomSpaceLg="70" bottomSpaceMd="90">
-        <div className="container">
-          <div className="text-center mb-4">
-            <AccentHeading className={styles.centerHeading}>
-              {whyChoose.heading}
-            </AccentHeading>
-            {whyChoose.description && (
-              <p className={styles.whyChooseIntro}>
-                {whyChoose.description}
-              </p>
-            )}
-            <h3 className={styles.subheading}>{whyChoose.subheading}</h3>
-          </div>
-          <div className="row cs_gap_y_30">
-            {whyChoose.items.map((item) => (
-              <div className="col-lg-4 col-md-6" key={item.title}>
-                <article className={styles.featureCard}>
-                  <span className={styles.featureIcon} aria-hidden="true">✓</span>
-                  <div>
-                    <h3>{item.title}</h3>
-                    <p>{item.description}</p>
-                  </div>
-                </article>
-              </div>
-            ))}
-          </div>
-        </div>
-      </Section>
-
-      {/* 5. Leadership Team Section */}
-      {leadersList?.length > 0 && (
-        <Section topSpaceLg="50" topSpaceMd="40" bottomSpaceLg="60" bottomSpaceMd="60">
+        {/* 7. Appointment CTA Banner */}
+        <Section topSpaceLg="30" topSpaceMd="40" bottomSpaceLg="55" bottomSpaceMd="65">
           <div className="container">
-            <div className={styles.sectionBadgeWrapper}>
-              <span className={styles.sectionBadge}>
-                {leadershipTeam?.heading || 'Leadership Team'}
-              </span>
-              <h2 className={styles.aboutMainTitle}>
-                Meet Our Expert <span className="cs_accent_color">Leaders in Women’s Surgery</span>
-              </h2>
-              {leadershipTeam?.description && (
-                <p className={styles.aboutMainSubtitle}>
-                  {leadershipTeam.description}
+            <div className={styles.cta}>
+              <div>
+                <h2>Schedule Your Surgical Consultation</h2>
+                <p>
+                  Discuss your symptoms, imaging reports, or second-opinion questions directly with a qualified specialist at your preferred centre.
                 </p>
-              )}
-            </div>
-
-            <div className={`row cs_gap_y_35 ${styles.leadershipList}`}>
-              {leadersList.map((leader) => (
-                <div className="col-12" key={leader.name}>
-                  <div className={styles.leaderRowCard}>
-                    <div className={styles.leaderPortraitWrapper}>
-                      <Image
-                        src={getAssetPath(leader.image)}
-                        alt={leader.imageAlt || leader.name}
-                        width={280}
-                        height={350}
-                        className={styles.leaderPortraitImg}
-                        loading="lazy"
-                      />
-                    </div>
-                    <div className={styles.leaderContent}>
-                      <div className={styles.leaderHeader}>
-                        <div className={styles.leaderTitleArea}>
-                          <h3>
-                            {leader.profileUrl ? (
-                              <Link href={leader.profileUrl} target="_blank" rel="noopener noreferrer">
-                                {leader.name}
-                              </Link>
-                            ) : (
-                              leader.name
-                            )}
-                          </h3>
-                          <div className={styles.leaderRole}>{leader.role || leader.subtitle}</div>
-                          {leader.degrees && <div className={styles.leaderDegrees}>{leader.degrees}</div>}
-                        </div>
-
-                        <div className={styles.leaderMeta}>
-                          {leader.experience && (
-                            <span>
-                              <FaSuitcase aria-hidden="true" />
-                              {leader.experience}
-                            </span>
-                          )}
-                          {leader.location && (
-                            <span>
-                              <FaLocationDot aria-hidden="true" />
-                              {leader.location}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      {leader.bio && <p className={styles.leaderBio}>{leader.bio}</p>}
-                    </div>
-                  </div>
-                </div>
-              ))}
+                <p className={styles.supportingText}>
+                  Note: Specific procedures and treatment suitability are determined only after clinical evaluation.
+                </p>
+              </div>
+              <div className={styles.ctaButtonGroup}>
+                <Link
+                  href="/book-an-appointment"
+                  className={styles.ctaButton}
+                  style={{ textDecoration: 'none', display: 'inline-block' }}
+                >
+                  Book an Appointment
+                </Link>
+                <SurgicalConsultationModal buttonText="Quick Enquiry" />
+              </div>
             </div>
           </div>
         </Section>
-      )}
 
-      {/* 6. Patient Journey */}
-      <Section className={styles.journeySection} topSpaceLg="70" topSpaceMd="90" bottomSpaceLg="70" bottomSpaceMd="90">
-        <div className="container">
-          <AccentHeading className={styles.centerHeading}>
-            {journey.heading}
-          </AccentHeading>
-          <div className="row cs_gap_y_30">
-            {journey.steps.map((step) => (
-              <div className="col-lg-3 col-md-6" key={step.number}>
-                <article className={styles.journeyCard}>
-                  <span>{step.number}</span>
-                  <h3>{step.title}</h3>
-                  <p>{step.description}</p>
-                </article>
-              </div>
-            ))}
-          </div>
-        </div>
-      </Section>
-
-      {/* 7. Testimonials Section (#testimonials) */}
-      <section id="testimonials" className={styles.testimonialsSection}>
-        <div className="container text-center">
-          <span className={styles.sectionBadge}>Testimonials</span>
-          <TestimonialSection data={surgicalTestimonialsData} />
-        </div>
-      </section>
-
-      {/* 8. Call to Action Banner */}
-      {/* <Section topSpaceLg="60" topSpaceMd="75" bottomSpaceLg="50" bottomSpaceMd="70">
-        <div className="container">
-          <div className={styles.cta}>
-            <div>
-              <h2>{cta.heading}</h2>
-              <p>{cta.description}</p>
-              <p className={styles.supportingText}>{cta.supportingText}</p>
-            </div>
-            <SurgicalConsultationModal buttonText={cta.buttonText} />
-          </div>
-        </div>
-      </Section> */}
-
-      {/* 9. About Us Section (#about-us) - Placed directly above Contact Us */}
-      <section id="about-us" className={styles.dedicatedAboutSection} style={{ scrollMarginTop: '85px' }}>
-        <Section topSpaceLg="65" topSpaceMd="75" bottomSpaceLg="65" bottomSpaceMd="75">
+        {/* 8. Centres Overview Links */}
+        <Section className={styles.softSection} topSpaceLg="55" topSpaceMd="65" bottomSpaceLg="55" bottomSpaceMd="65">
           <div className="container">
             <div className={styles.sectionBadgeWrapper}>
-              <span className={styles.sectionBadge}>About Us</span>
+              <span className={styles.sectionBadge}>Our Centres</span>
               <h2 className={styles.aboutMainTitle}>
-                About Seeds of Innocens <span className="cs_accent_color">Surgical Centre</span>
+                Accessible Surgical <span className="cs_accent_color">Centre Locations</span>
               </h2>
               <p className={styles.aboutMainSubtitle}>
-                {about?.subheading || 'Advanced Surgical Care, With Women’s Health at the Centre'}
+                View addresses, contact details, and consultation availability across our centre network.
               </p>
             </div>
-
-            {/* About 3 Detailed Paragraphs */}
-            {about?.paragraphs?.length > 0 && (
-              <div className={styles.aboutTextContainer}>
-                {about.paragraphs.map((para, pIdx) => (
-                  <p key={pIdx}>{para}</p>
-                ))}
-              </div>
-            )}
-
-            {/* Vision & Mission Cards */}
-            <div className={`row cs_gap_y_30 ${styles.visionMissionGrid}`}>
-              {/* Vision Card */}
-              {about?.vision && (
-                <div className="col-lg-6">
-                  <div className={styles.visionCard}>
-                    <h3 className={styles.visionCardTitle}>
-                      {about.vision.title}
-                    </h3>
-                    <p className={styles.visionCardText}>
-                      {about.vision.description}
+            <div className="row cs_gap_y_20">
+              {surgicalCentres.map((centre) => (
+                <div className="col-lg-3 col-md-4 col-sm-6" key={centre.id}>
+                  <Link
+                    href={`/centres#${centre.id}`}
+                    className={styles.relatedSpecialtyCard}
+                    style={{ padding: '20px' }}
+                  >
+                    <span className={styles.relatedBadge}>
+                      {centre.isVerified ? 'Verified Centre' : 'Details Pending'}
+                    </span>
+                    <h3 style={{ fontSize: '17px', marginBottom: '6px' }}>{centre.displayName}</h3>
+                    <p style={{ fontSize: '13px', marginBottom: '10px' }}>
+                      {centre.isVerified
+                        ? centre.address
+                        : 'Centre address and contact details pending confirmation.'}
                     </p>
-                  </div>
+                    <span className={styles.learnMore}>View Centre Details →</span>
+                  </Link>
                 </div>
-              )}
-
-              {/* Mission Card */}
-              {about?.mission && (
-                <div className="col-lg-6">
-                  <div className={styles.missionCard}>
-                    <h3 className={styles.missionCardTitle}>
-                      {about.mission.title}
-                    </h3>
-                    <p className={styles.missionCardText}>
-                      {about.mission.description}
-                    </p>
-                    {about.mission.points?.length > 0 && (
-                      <ul className={styles.missionList}>
-                        {about.mission.points.map((point) => (
-                          <li key={point}>
-                            <span className={styles.missionCheck}>✓</span>
-                            <span>{point}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </div>
-              )}
+              ))}
             </div>
           </div>
         </Section>
-      </section>
 
-      {/* 10. Contact Us Section (#contact-us) */}
-      <section id="contact-us">
-        <SurgicalContactSection />
-      </section>
+        {/* 9. Contact Us Section */}
+        <section id="contact-us">
+          <SurgicalContactSection />
+        </section>
 
-      {/* 11. Frequently Asked Questions */}
-      {faqs?.length > 0 && (
-        <Section
-          topSpaceLg="40"
-          topSpaceMd="40"
-          bottomSpaceLg="70"
-          bottomSpaceMd="100"
-        >
-          <div className="container">
-            <div className="cs_service_title_section mb-4">
-              <h3 className="cs_service_main_title text-center">
-                <span className="cs_news_media_main_title" style={{ color: '#df3655' }}>
-                  FREQUENTLY ASKED
-                </span>{' '}
-                <span style={{ color: '#000000' }}>QUESTIONS</span>
-              </h3>
-            </div>
-            <div className="row">
-              <div className="col-12">
-                <FAQAccordion faqs={faqs} />
+        {/* 10. Frequently Asked Questions */}
+        {faqs?.length > 0 && (
+          <Section
+            topSpaceLg="40"
+            topSpaceMd="40"
+            bottomSpaceLg="70"
+            bottomSpaceMd="100"
+          >
+            <div className="container">
+              <div className="cs_service_title_section mb-4">
+                <h3 className="cs_service_main_title text-center">
+                  <span className="cs_news_media_main_title" style={{ color: '#df3655' }}>
+                    FREQUENTLY ASKED
+                  </span>{' '}
+                  <span style={{ color: '#000000' }}>QUESTIONS</span>
+                </h3>
+              </div>
+              <div className="row">
+                <div className="col-12">
+                  <FAQAccordion faqs={faqs} />
+                </div>
               </div>
             </div>
-          </div>
-        </Section>
-      )}
-    </main>
+          </Section>
+        )}
+      </main>
     </>
   );
 }
